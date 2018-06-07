@@ -4,7 +4,7 @@ otter-extend是otter扩展支持数据输出到kafka，rocketMq等第三方数�
 使用手册：
 * [otter官方手册](https://github.com/alibaba/otter/wiki)
 
-* Otter配置步骤  
+* [otter配置](https://github.com/joezxh/otter/wiki/otter-%E9%85%8D%E7%BD%AE%E6%AD%A5%E9%AA%A4)
 * 配置 输出到 Kafka      
 * 配置 输出到 RocketMq  
 * 配置输出到 HBase  
