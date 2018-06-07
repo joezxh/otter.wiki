@@ -1,13 +1,13 @@
-##  启动顺序     
+## 1.启动Otter     
  
-## 配置数据源      
+## 2.配置数据源      
 
-## 配置表dbMedia      
+## 3.配置表dbMedia      
 
-## 配置 canal source      
+## 4.配置 canal source      
 
-## 配置channel 渠道        
+## 5.配置channel 渠道        
 
-## 配置pipeline管道    
+## 6.配置pipeline管道    
 
-## 启动数据增量传输   
+## 7.启动数据增量传输   
