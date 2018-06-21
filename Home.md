@@ -10,5 +10,5 @@ otter-extend是otter扩展支持数据输出到kafka，rocketMq等第三方数�
 * 配置输出到 HBase  
 * 配置输出到 ElasticSearch  
 * 配置输出到 Cassandra    
-* 配置输出到 HDFS arvo格式   
+* [配置输出到 HDFS arvo格式]   
 * 配置输出到 HIVE  
