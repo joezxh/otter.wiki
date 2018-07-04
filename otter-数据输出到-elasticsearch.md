@@ -139,6 +139,66 @@ public Client getClient(DataMediaSource dataMediaSource) {
 		return client;
 	}
 ```   
+点击保存后，数据源配置成功。   
+
+4. 修改数据源配置：    
+修改数据源页面，需要修改/manager.deployer/src/main/resources/webapp/templates/home/screen/editDataSource.vm  
+与增加页面类似，增加select的选项。
+```
+<tr> 
+        <th>类型：</th>
+        <td>
+            <select id="sourceType" name="$dataMediaSourceGroup.type.key"  onchange="changeform();">	
+			<option value="ROCKETMQ" #if($source.type.isRocketMq()) selected="selected" #end>ROCKETMQ</option>
+            <option value="HDFS" #if($source.type.isHDFS()) selected="selected" #end>HDFS</option>			
+            	<option value="KAFKA" #if($source.type.isKafka()) selected="selected" #end>KAFKA</option>
+            	<option value="HBASE" #if($source.type.isHBase()) selected="selected" #end>HBASE</option>
+            	<option value="ELASTICSEARCH" #if($source.type.isElasticSearch()) selected="selected" #end>ELASTICSEARCH</option>
+            	<option value="CASSANDRA" #if($source.type.isCassandra()) selected="selected" #end>CASSANDRA</option>
+				<option value="MYSQL" #if($source.type.isMysql()) selected="selected" #end>MySQL</option>
+				<option value="ORACLE" #if($source.type.isOracle()) selected="selected" #end>Oracle</option>
+				<option value="GREENPLUM" #if($source.type.isGreenPlum()) selected="selected" #end>GREENPLUM</option>
+			</select><span class="red">*</span>
+        </td>
+	  </tr>
+```
+
+5. 查看数据源：    
+/manager.deployer/src/main/resources/webapp/templates/home/screen/dataSourceList.vm  
+/manager.deployer/src/main/resources/webapp/templates/home/screen/dataSourceInfo.vm  
+这里vm页面倒是不需要修改，但是处理数据的地方做了限制，需要增加判断。  
+/manager.biz/src/main/java/com/alibaba/otter/manager/biz/config/datamediasource/impl/DataMediaSourceServiceImpl.java  
+```
+/**
+     * 类型：数据库类型 Mysql和Oracle 用于DO对象转化为Model对象
+     * 
+     * @param dataMediaSourceDo
+     * @return DataMediaSource
+     */
+    private DataMediaSource doToModel(DataMediaSourceDO dataMediaSourceDo) {
+
+        DataMediaSource dataMediaSource = new DbMediaSource();
+        try {
+            if (dataMediaSourceDo.getType().isMysql() || dataMediaSourceDo.getType().isOracle()|| dataMediaSourceDo.getType().isGreenPlum()
+            		||dataMediaSourceDo.getType().isElasticSearch()||dataMediaSourceDo.getType().isCassandra()
+            		||dataMediaSourceDo.getType().isHBase()||dataMediaSourceDo.getType().isHDFS()
+            		||dataMediaSourceDo.getType().isRocketMq() ||dataMediaSourceDo.getType().isKafka()) {
+                dataMediaSource = JsonUtils.unmarshalFromString(dataMediaSourceDo.getProperties(), DbMediaSource.class);
+            } else if (dataMediaSourceDo.getType().isNapoli() || dataMediaSourceDo.getType().isMq()) {
+                dataMediaSource = JsonUtils.unmarshalFromString(dataMediaSourceDo.getProperties(), MqMediaSource.class);
+            }
+
+            dataMediaSource.setId(dataMediaSourceDo.getId());
+            dataMediaSource.setGmtCreate(dataMediaSourceDo.getGmtCreate());
+            dataMediaSource.setGmtModified(dataMediaSourceDo.getGmtModified());
+        } catch (Exception e) {
+            logger.error("ERROR ## change the dataMediaSource Do to Model has an exception");
+            throw new ManagerException(e);
+        }
+
+        return dataMediaSource;
+    }
+```
 
   
 
