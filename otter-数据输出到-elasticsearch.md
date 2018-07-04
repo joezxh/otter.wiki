@@ -87,9 +87,58 @@ public enum DataMediaType {
 /manager.biz/src/main/java/com/alibaba/otter/manager/biz/utils/DataSourceChecker.java   
 ```
     public String check(String name,String url, String username, String password, String encode, String sourceType) {
+            if (sourceType.equalsIgnoreCase("ELASTICSEARCH")) {
+                dbMediaSource.setType(DataMediaType.ELASTICSEARCH);
+            }
 
+           if (sourceType.equalsIgnoreCase("ELASTICSEARCH")){
+                //获取es的client数据操作对象，能正确获取client对象，表示能连接上，参数正确
+            	if (dataSourceCreator.getClient(dbMediaSource)==null){
+            		return DATABASE_FAIL;
+            	}
+            }
 ``` 
- 
+修改DataSoutceCreator对象，建立适合各种数据源，该类是数据源连接的管理类，对于es,hbase等，连接对象在该类中做缓存处理，elasticsearch的如下：   
+```
+public Client getClient(DataMediaSource dataMediaSource) {
+		Assert.notNull(dataMediaSource);
+		DbMediaSource dbMediaSource = (DbMediaSource) dataMediaSource;
+		Client client = esclientMap.get(dbMediaSource.getName());
+		if (client == null) {
+			String[] urls=StringUtils.split(dbMediaSource.getUrl(),"|");
+			if (urls.length!=3)return null;
+			String[] hosts = StringUtils.split(urls[0], ";");
+			Settings settings = null;
+			TransportClient tclinet=null;
+			if (StringUtils.isNotEmpty(dbMediaSource.getUsername())) {
+				settings = Settings.settingsBuilder().put("cluster.name", urls[1])
+						.put("shield.user", dbMediaSource.getUsername() + ":" + dbMediaSource.getPassword())
+						.put("client.transport.sniff", true).build();
+				tclinet = TransportClient.builder().addPlugin(ShieldPlugin.class).addPlugin(DeleteByQueryPlugin.class)
+						.settings(settings).build();
+			} else {
+				settings = Settings.settingsBuilder().put("cluster.name", urls[1])
+						.put("client.transport.sniff", true).build();
+				tclinet = TransportClient.builder().addPlugin(DeleteByQueryPlugin.class).settings(settings).build();
+			}
+			for (String host : hosts) {
+				String[] hp = StringUtils.split(host, ":");
+				try {
+					tclinet.addTransportAddress(new InetSocketTransportAddress(InetAddress.getByName(hp[0]),
+								NumberUtils.toInt(hp[1], 9300)));
+				} catch (UnknownHostException e) {
+					return null;
+				}
+			}
+			IndicesExistsResponse response = tclinet.admin().indices().prepareExists(urls[2]).execute().actionGet();
+			if (!response.isExists()) {
+				return null;
+			}
+			esclientMap.put(dbMediaSource.getName(), tclinet);
+		}
+		return client;
+	}
+```   
 
   
 
