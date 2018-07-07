@@ -39,7 +39,12 @@
 2. 添加数据源： 
 点击【添加】按钮
 配置参数。   
-hosts为：localhost:9300|otter|index-otter  
+hosts为：localhost:9300|my-application|otter-test  
+```
+es 集群node 集合|集群名 | index 名
+```
+服务器集群的 node 集合，多个使用;间隔，类似：test74:9300;test75:9300;test76:9300||clustername||indexname 
+
 这里使用字符串表示ealsticsearch连接参数，使用|间隔。   
 点击【验证连接数据源】，验证成功。
 点击保存后，数据源配置成功。   
