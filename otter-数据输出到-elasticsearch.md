@@ -57,6 +57,36 @@ es 集群node 集合|集群名 | index 名
 4. 查看数据源：    
 点击数据源，查看数据源信息。
 ### 5. 数据表配置：
+使用 kopf 在 elasticsearch 的  索引库(例如otter-test)建立表结构与 mysql 对应的 type.
+点击【配置管理】-->【数据表配置】-->【添加】，进入添加数据表页面：
+【schmea name】：设置索引库名	
+【table name】：设置索引中 type 名
+【数据源】：选择刚才建立的 ealsticsearch 的es数据源；
+【验证连接表】：显示连接成功。
+修改：com.alibaba.otter.manager.biz.utils.DataSourceChecker.checkMap(String namespace, String name, Long dataSourceId) 
+```
+if (dbMediaSource.getType().isElasticSearch()){
+            	Client client=dataSourceCreator.getClient(source);
+            	String[] urls=StringUtils.split(dbMediaSource.getUrl(), "||");
+            	TypesExistsResponse typeResp = client.admin().indices().prepareTypesExists(urls[2]).setTypes(name).execute().actionGet();
+            	if (!typeResp.isExists()){
+            		 return SELECT_FAIL;
+            	}
+            }
+```
+【查询 schema&表】：slect 成功显示schema.表名	
+修改com.alibaba.otter.manager.biz.utils.DataSourceChecker.checkNamespaceTables(final String namespace, final String name, final Long dataSourceId)     
+```
+else if (dbMediaSource.getType().isElasticSearch()){
+            	Client client=dataSourceCreator.getClient(source);
+            	TypesExistsResponse typeResp = client.admin().indices().prepareTypesExists(namespace).setTypes(name).execute().actionGet();
+            	if (!typeResp.isExists()){
+            		 return TABLE_FAIL;
+            	}else{
+            		 matchSchemaTables.add(namespace + "." + name);
+            	}
+            }
+```
 
 ### 6.canal 配置：
 
