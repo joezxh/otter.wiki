@@ -89,11 +89,22 @@ else if (dbMediaSource.getType().isElasticSearch()){
 ```
 
 ### 6.canal 配置：
-
+设置侦听的 mysql 的 canal 配置。
+【配置管理】-->【canal 配置】-->【添加】
+具体 canal 配置同原来 otter 配置一样，详细查看 otter 文档。
 ### 7.同步管理配置：
+【同步管理配置】(https://github.com/alibaba/otter/wiki/Manager%E4%BD%BF%E7%94%A8%E4%BB%8B%E7%BB%8D)
+【映射管理列表】-->【添加】-->选择 mysql 源数据表，elasticsearch 的为目标数据表；
+【下一步】 列表源和目标数据表显示字段列表；
+设置 elasticsearch type(表) 的主键，选择【主键】选项和主键的列，比如 id，选择down 箭头，选择该字段作为 elasticsearch type的 userinfo 的 docid,其它字段选择非主键。
+目标数据表的选择全部字段。如图：
 
+下一步，看到对应字段的列表，类似下图：
+选择全部字段到下面，点击保存，完成字段映射。
+同时，可以添加监控。
+监控这里增加了最大延时事件和最小延时时间。
 ### 8.启动node,迁移数据：
-    
+    在同步管理的 channal 出，点击启动，mysql binlog 增量到 elasticsearch 正式开启使用。
 
 
 
